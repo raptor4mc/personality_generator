@@ -1,0 +1,140 @@
+// Coherence rules. Edit freely; load with `--data-dir data` (no recompiling needed).
+//
+// kind:
+//   Conflict    - `condition` is a forbidden combination (A high AND B high can't coexist).
+//   Requires    - `condition` is a missing-prerequisite state (A high but the B it needs is very low).
+//   Correlation(a, b, relation, tolerance) - soft pull: Together (a~b) or Opposed (a~1-b); optional gating `condition`.
+// condition: AND / OR / NOT / has(trait), comparisons >, >=, <, <=, ==, !=.
+// strength: 0..1, how hard the rule enforces itself.
+// hardness: Hard = always resolved, never waived; Soft = resolved, ~3% chance of being waived (a rare person).
+// resolution (optional): Auto (default: lowest-anchor movable violating trait yields),
+//                        Yield(["trait", ...]) (named traits yield), Both (all violating traits yield).
+//
+// A rule is only evaluated once all its traits exist, and at each pipeline stage only traits of the
+// layer being smoothed can move (earlier layers are frozen).
+(
+    rules: [
+        // ---- religion / ideology -------------------------------------------------------------
+        (id: "R001", description: "Extreme religiosity vs. militant anti-religious ideology", kind: Conflict,
+         condition: "religiosity > 0.8 AND anti_religious_ideology > 0.7", strength: 0.9, hardness: Soft),
+        (id: "R002", description: "Extreme religiosity vs. revolutionary materialist/communist leaning", kind: Conflict,
+         condition: "religiosity > 0.75 AND economic_left_radicalism > 0.75", strength: 0.85, hardness: Soft),
+        (id: "R003", description: "Extreme religiosity vs. hard materialist philosophy", kind: Conflict,
+         condition: "religiosity > 0.75 AND materialist_philosophy > 0.8", strength: 0.85, hardness: Soft),
+        (id: "R004", description: "Militant anti-religion vs. intense spirituality", kind: Conflict,
+         condition: "anti_religious_ideology > 0.75 AND spirituality > 0.85", strength: 0.7, hardness: Soft),
+        (id: "R005", description: "Radical anti-capitalism vs. free-market purism", kind: Conflict,
+         condition: "economic_left_radicalism > 0.7 AND economic_right_conviction > 0.7", strength: 0.95, hardness: Soft),
+        (id: "R006", description: "Extreme liberty-valuation vs. extreme authoritarian streak", kind: Conflict,
+         condition: "liberty_valuation > 0.85 AND authoritarian_streak > 0.8", strength: 0.9, hardness: Soft),
+        (id: "R007", description: "Fervent nationalism vs. no in-group loyalty", kind: Conflict,
+         condition: "nationalist_sentiment > 0.8 AND in_group_loyalty < 0.2", strength: 0.8, hardness: Soft),
+        (id: "R008", description: "Very high authority respect vs. very high anti-establishment leaning", kind: Conflict,
+         condition: "authority_respect > 0.85 AND anti_establishment > 0.8", strength: 0.9, hardness: Soft),
+        (id: "R009", description: "Very high tradition attachment vs. very high novelty seeking (partial conflict)", kind: Conflict,
+         condition: "tradition_attachment > 0.85 AND novelty_seeking > 0.85", strength: 0.5, hardness: Soft),
+        (id: "R010", description: "Very high conformity vs. very high rebelliousness", kind: Conflict,
+         condition: "conformity > 0.8 AND rebelliousness > 0.8", strength: 0.9, hardness: Soft),
+
+        // ---- empathy / cruelty (hard) -----------------------------------------------------------
+        (id: "R011", description: "Very high empathy vs. very high cruelty", kind: Conflict,
+         condition: "empathy > 0.85 AND cruelty_streak > 0.75", strength: 0.95, hardness: Hard),
+        (id: "R012", description: "Extremely high empathy vs. extreme sadism", kind: Conflict,
+         condition: "empathy > 0.85 AND sadistic_streak > 0.7", strength: 0.95, hardness: Hard),
+        (id: "R013", description: "Deep compassion vs. cruelty", kind: Conflict,
+         condition: "compassion_depth > 0.85 AND cruelty_streak > 0.7", strength: 0.9, hardness: Hard),
+        (id: "R014", description: "Strong conscience vs. a sadistic streak", kind: Conflict,
+         condition: "moral_sense > 0.85 AND sadistic_streak > 0.6", strength: 0.9, hardness: Hard),
+        (id: "R015", description: "Extreme harm-aversion vs. cruelty", kind: Conflict,
+         condition: "care_harm_sensitivity > 0.85 AND cruelty_streak > 0.7", strength: 0.9, hardness: Hard),
+        (id: "R016", description: "Very high agreeableness (cooperativeness) vs. very high aggression drive", kind: Conflict,
+         condition: "cooperativeness > 0.85 AND aggression_drive > 0.8", strength: 0.8, hardness: Soft),
+
+        // ---- self-concept & emotion -------------------------------------------------------------
+        (id: "R017", description: "Very low discipline vs. very high perfectionism", kind: Conflict,
+         condition: "self_discipline < 0.2 AND perfectionism_drive > 0.85", strength: 0.7, hardness: Soft),
+        (id: "R018", description: "Very high trust vs. very high paranoia", kind: Conflict,
+         condition: "trust > 0.85 AND paranoia > 0.75", strength: 0.9, hardness: Soft),
+        (id: "R019", description: "Very high risk tolerance vs. very high anxiety plus caution", kind: Conflict,
+         condition: "risk_tolerance > 0.85 AND anxiety > 0.75 AND caution > 0.75", strength: 0.8, hardness: Soft),
+        (id: "R020", description: "Very high introversion vs. a need for constant crowds", kind: Conflict,
+         condition: "sociability < 0.2 AND need_for_crowds > 0.8", strength: 0.85, hardness: Soft),
+        (id: "R021", description: "Very high introversion vs. an insatiable need for attention", kind: Conflict,
+         condition: "sociability < 0.2 AND need_for_attention > 0.85", strength: 0.75, hardness: Soft),
+        (id: "R022", description: "Intense belonging need vs. extreme solitariness", kind: Conflict,
+         condition: "need_for_belonging > 0.85 AND sociability < 0.15", strength: 0.6, hardness: Soft),
+        (id: "R023", description: "Extreme anxiety vs. no stress vulnerability", kind: Conflict,
+         condition: "anxiety > 0.85 AND stress_vulnerability < 0.15", strength: 0.7, hardness: Soft),
+        (id: "R024", description: "Extreme impulsivity vs. extreme caution", kind: Conflict,
+         condition: "impulsivity > 0.85 AND caution > 0.85", strength: 0.85, hardness: Soft),
+        (id: "R025", description: "Perfectionism drive vs. no orderliness", kind: Conflict,
+         condition: "perfectionism_drive > 0.85 AND orderliness < 0.15", strength: 0.6, hardness: Soft),
+        (id: "R026", description: "High ambition needs at least some energy", kind: Requires,
+         condition: "ambition > 0.8 AND energy_level < 0.2", strength: 0.6, hardness: Soft,
+         resolution: Yield(["energy_level"])),
+        (id: "R027", description: "Very high self-awareness needs at least some introspection", kind: Requires,
+         condition: "self_awareness > 0.85 AND introspection < 0.15", strength: 0.6, hardness: Soft,
+         resolution: Yield(["introspection"])),
+        (id: "R028", description: "Intense curiosity needs at least some cognitive flexibility", kind: Requires,
+         condition: "intellectual_curiosity > 0.85 AND cognitive_flexibility < 0.15", strength: 0.6, hardness: Soft,
+         resolution: Yield(["cognitive_flexibility"])),
+
+        // ---- soft pulls (correlations) -----------------------------------------------------------
+        (id: "R029", description: "Empathy and care/harm sensitivity travel together", kind: Correlation(a: "empathy", b: "care_harm_sensitivity", relation: Together, tolerance: 0.35),
+         strength: 0.5, hardness: Soft),
+        (id: "R030", description: "Religiosity and spirituality travel together", kind: Correlation(a: "religiosity", b: "spirituality", relation: Together, tolerance: 0.4),
+         strength: 0.4, hardness: Soft),
+        (id: "R031", description: "Trust and paranoia pull in opposite directions", kind: Correlation(a: "trust", b: "paranoia", relation: Opposed, tolerance: 0.4),
+         strength: 0.5, hardness: Soft),
+        (id: "R032", description: "Authority respect and anti-establishment leaning oppose each other", kind: Correlation(a: "authority_respect", b: "anti_establishment", relation: Opposed, tolerance: 0.4),
+         strength: 0.5, hardness: Soft),
+        (id: "R033", description: "Self-confidence and self-esteem stability travel together", kind: Correlation(a: "self_confidence", b: "self_esteem_stability", relation: Together, tolerance: 0.4),
+         strength: 0.4, hardness: Soft),
+        (id: "R034", description: "Self-discipline and impulsivity oppose each other", kind: Correlation(a: "self_discipline", b: "impulsivity", relation: Opposed, tolerance: 0.35),
+         strength: 0.45, hardness: Soft),
+        (id: "R035", description: "Sociability and energy travel together", kind: Correlation(a: "sociability", b: "energy_level", relation: Together, tolerance: 0.45),
+         strength: 0.3, hardness: Soft),
+
+        // ---- Tier 1 / Tier 2 (derived) -----------------------------------------------------------
+        (id: "R036", description: "Extreme self-esteem stability vs. extreme insecurity", kind: Conflict,
+         condition: "self_esteem_stability > 0.85 AND insecurity > 0.8", strength: 0.8, hardness: Soft),
+        (id: "R037", description: "Extreme self-esteem stability vs. a fragile ego", kind: Conflict,
+         condition: "self_esteem_stability > 0.85 AND fragile_ego > 0.75", strength: 0.85, hardness: Soft),
+        (id: "R038", description: "Very high modesty vs. very high narcissism", kind: Conflict,
+         condition: "modesty > 0.85 AND narcissism > 0.7", strength: 0.8, hardness: Soft),
+        (id: "R039", description: "Very high humility vs. substantial narcissism", kind: Conflict,
+         condition: "humility > 0.85 AND narcissism > 0.6", strength: 0.8, hardness: Soft),
+        (id: "R040", description: "Very high empathy vs. high psychopathic tendency", kind: Conflict,
+         condition: "empathy > 0.8 AND psychopathy_tendency > 0.7", strength: 0.9, hardness: Hard),
+        (id: "R041", description: "Extreme egoism vs. extreme altruism", kind: Conflict,
+         condition: "egoism > 0.85 AND altruism > 0.8", strength: 0.8, hardness: Soft),
+        (id: "R042", description: "Explosive temper vs. iron self-control", kind: Conflict,
+         condition: "temper > 0.85 AND self_control > 0.85", strength: 0.7, hardness: Soft),
+        (id: "R043", description: "Extreme resilience vs. extreme anxiety proneness", kind: Conflict,
+         condition: "resilience > 0.85 AND anxiety_proneness > 0.85", strength: 0.8, hardness: Soft),
+        (id: "R044", description: "Dark-triad load vs. high altruism", kind: Conflict,
+         condition: "dark_triad_composite > 0.8 AND altruism > 0.7", strength: 0.8, hardness: Soft),
+        (id: "R045", description: "Extreme people-pleasing vs. extreme assertiveness", kind: Conflict,
+         condition: "people_pleasing > 0.85 AND assertiveness > 0.85", strength: 0.8, hardness: Soft),
+        (id: "R046", description: "High manipulativeness vs. very high trustworthiness", kind: Conflict,
+         condition: "manipulativeness > 0.7 AND trustworthiness > 0.85", strength: 0.8, hardness: Soft),
+
+        // ---- worldview (cluster smoothing also applies at this stage) -----------------------------
+        (id: "R047", description: "Devout outlook vs. hard materialist outlook", kind: Conflict,
+         condition: "religious_outlook > 0.8 AND materialist_outlook > 0.8", strength: 0.9, hardness: Soft),
+        (id: "R048", description: "Intensely devout and a hardline materialist leftist", kind: Conflict,
+         condition: "religious_outlook > 0.85 AND economic_axis < 0.1 AND materialist_outlook > 0.7", strength: 0.85, hardness: Soft),
+        (id: "R049", description: "Extreme individualism vs. extreme authoritarianism", kind: Conflict,
+         condition: "individualism > 0.85 AND social_axis > 0.85", strength: 0.8, hardness: Soft),
+        (id: "R050", description: "Staunch conservatism vs. extreme progressivism", kind: Conflict,
+         condition: "change_orientation > 0.85 AND progressivism > 0.85", strength: 0.9, hardness: Soft),
+        (id: "R051", description: "Fervent nationalism vs. extreme immigration openness", kind: Conflict,
+         condition: "nationalism > 0.85 AND immigration_openness > 0.85", strength: 0.9, hardness: Soft),
+        (id: "R052", description: "Moral absolutism vs. extreme progressivism (partial)", kind: Conflict,
+         condition: "moral_absolutism > 0.85 AND progressivism > 0.85", strength: 0.6, hardness: Soft),
+        (id: "R053", description: "Optimism about humanity vs. fatalism", kind: Conflict,
+         condition: "humanity_outlook > 0.85 AND fatalism > 0.85", strength: 0.7, hardness: Soft),
+        (id: "R054", description: "Total institutional trust vs. strong populist resentment", kind: Conflict,
+         condition: "institutional_trust > 0.85 AND populism > 0.85", strength: 0.9, hardness: Soft),
+    ],
+)

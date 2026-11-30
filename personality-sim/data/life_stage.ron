@@ -1,0 +1,24 @@
+// Life-stage modifiers: shift = per_decade * (age - pivot_age) / 10, capped at +/- max_shift.
+// Negative numbers fall with age (e.g. risk tolerance), positive ones rise (e.g. patience).
+(
+    pivot_age: 35.0,
+    max_shift: 0.2,
+    shifts: [
+        ("risk_tolerance", -0.030),
+        ("impulsivity", -0.030),
+        ("energy_level", -0.025),
+        ("novelty_seeking", -0.030),
+        ("rebelliousness", -0.025),
+        ("ambition", -0.020),
+        ("anger_proneness", -0.015),
+        ("emotional_volatility", -0.020),
+        ("anxiety", -0.010),
+        ("cognitive_flexibility", -0.010),
+        ("patience", 0.025),
+        ("self_esteem_stability", 0.015),
+        ("self_awareness", 0.015),
+        ("tradition_attachment", 0.015),
+        ("cooperativeness", 0.010),
+        ("caution", 0.020),
+    ],
+)
